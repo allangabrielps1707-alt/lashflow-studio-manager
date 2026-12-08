@@ -140,7 +140,7 @@ export const REMINDER_RULES = {
   /** Confirmation reminder starts this many days before the appointment. */
   confirmDaysBefore: 2,
   /** Maintenance invite comes this many days after the last completed visit. */
-  maintenanceDays: 15,
+  maintenanceDays: 12,
   /** When true, each procedure's own maintenance interval wins over `maintenanceDays`. */
   maintenanceFromProcedure: false,
   /** Thank-you reminders stay on the list this many days after the visit. */

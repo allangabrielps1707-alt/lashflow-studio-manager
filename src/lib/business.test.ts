@@ -12,6 +12,7 @@ import {
   isLowStock,
   maintenanceDue,
   pendingReceivable,
+  REMINDER_RULES,
   stockAlerts,
   thanksDue,
   todayDue,
@@ -87,24 +88,32 @@ describe("Convite para manutenção", () => {
     status,
     procedure_id: "p1",
   });
-  const fifteen = () => 15;
-  it("is due 15 days after the last completed visit", () => {
-    const due = maintenanceDue([visit("a1", new Date(2026, 4, 6, 10))], fifteen, today);
+  const interval = () => 12;
+  it("is due 12 days after the last completed visit", () => {
+    const due = maintenanceDue([visit("a1", new Date(2026, 4, 9, 10))], interval, today);
     expect(due.map((d) => d.daysUntil)).toEqual([0]);
   });
-  it("is not due 14 days after the visit", () => {
-    expect(maintenanceDue([visit("a1", new Date(2026, 4, 7, 10))], fifteen, today)).toHaveLength(0);
+  it("is not due 11 days after the visit", () => {
+    expect(maintenanceDue([visit("a1", new Date(2026, 4, 10, 10))], interval, today)).toHaveLength(0);
+  });
+  it("uses 12 days as the studio rule", () => {
+    expect(REMINDER_RULES.maintenanceDays).toBe(12);
+    expect(
+      maintenanceDue([visit("a1", new Date(2026, 4, 9, 10))], () => REMINDER_RULES.maintenanceDays, today).map(
+        (d) => d.daysUntil,
+      ),
+    ).toEqual([0]);
   });
   it("is not suggested when the client already has a future booking", () => {
     const due = maintenanceDue(
       [visit("a1", new Date(2026, 4, 6, 10)), visit("a2", new Date(2026, 4, 22, 10), "agendado")],
-      fifteen,
+      interval,
       today,
     );
     expect(due).toHaveLength(0);
   });
   it("leaves the list once the invite was sent", () => {
-    const due = maintenanceDue([visit("a1", new Date(2026, 4, 6, 10))], fifteen, today, new Set([doneKey("a1", "manutencao")]));
+    const due = maintenanceDue([visit("a1", new Date(2026, 4, 6, 10))], interval, today, new Set([doneKey("a1", "manutencao")]));
     expect(due).toHaveLength(0);
   });
 });
